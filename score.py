@@ -42,6 +42,15 @@ _CODES = (
     "wv:westvirginia wi:wisconsin wy:wyoming"
 )
 STATES = dict(pair.split(":") for pair in _CODES.split())
+# Words that say what a company does or how it is registered, not which one it is.
+TRADE = {
+    "farm", "farms", "dairy", "dairies", "creamery", "creameries", "ranch", "milk", "raw",
+    "brand", "producer",
+}  # fmt: skip
+FILLER = TRADE | {
+    "the", "and", "co", "company", "coop", "inc", "llc", "llp", "lp", "ltd", "corp",
+    "unnamed", "unidentified",
+}  # fmt: skip
 
 
 def states(text):
@@ -88,7 +97,28 @@ def firm_name(text):
     return re.sub(r"[^a-z0-9]+", " ", re.sub(r"\(.*?\)", "", text.lower())).strip()
 
 
+def firm_cores(text):
+    """The words that tell a company apart, once for each name the text gives it.
+
+    "Jo Doe dba Oak Farm, LLC" gives {"jo doe", "oak"}. After a comma, only a part with a
+    trade word is a name. Anything else there can be a town, which many companies share.
+    """
+    if not firm_name(text):
+        return set()
+    cores = set()
+    text = re.sub(r"\(.*?\)|['\u2019]", "", text.lower())
+    for name in re.split(r"\bd/?b/?a\b|\bdoing business as\b|[/;]", text):
+        for i, part in enumerate(name.split(",")):
+            words = re.findall(r"[a-z0-9]+", part)
+            if i == 0 or TRADE & set(words):
+                cores.add(" ".join(word for word in words if word not in FILLER))
+    return cores - {""}
+
+
 def same_firm(a, b):
+    """Nearly the same spelling, or one name in common once the filler words are gone."""
+    if firm_cores(a) & firm_cores(b):
+        return True
     a, b = firm_name(a), firm_name(b)
     return bool(a and b) and SequenceMatcher(None, a, b).ratio() >= SAME_NAME
 

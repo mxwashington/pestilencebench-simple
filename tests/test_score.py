@@ -100,6 +100,52 @@ def test_does_not_find(key, row):
     assert (result["known"], len(result["extras"])) == (0, 1)
 
 
+@pytest.mark.parametrize(
+    ("ours", "theirs"),
+    [
+        ("Q Pretend Farm", "'Q Pretend' brand raw milk producer (Any County)"),
+        ("Jo Nobody dba Pretend Farm", "Pretend Farm (Anytown, Any County)"),
+        ("Jo Nobody d/b/a Pretend Farm, LLC", "Pretend Farm"),
+        ("Pretend Meadows Dairy", "Pretend Meadows Dairy / Jo Q. Nobody (Anytown)"),
+        ("Jo Q. Nobody, Pretend Meadows Dairy", "Pretend Meadows Dairy / Jo Q. Nobody"),
+        ("This & That Creamery", "This and That Dairy, Inc."),
+        ("Nobody\u2019s Farm", "Nobody's Dairy LLC / Pretend Foods"),
+        ("Milk Brand", "Milk Brand, LLC"),
+    ],
+)
+def test_one_company_written_two_ways(key, ours, theirs):
+    assert simple.same_firm(ours, theirs) and simple.same_firm(theirs, ours)
+    known = [simple.load_known(key)[0] | {"firm": theirs, "links": set()}]
+    assert simple.score(line(firm=ours), known)["known"] == 1
+    # The name alone is not enough: the state and the date still have to fit.
+    for other in (line(firm=ours, state="Iowa"), line(firm=ours, when="2020-06-02")):
+        assert simple.score(other, known)["known"] == 0
+
+
+@pytest.mark.parametrize(
+    ("ours", "theirs"),
+    [
+        ("Pretend Farm", "Pretend Hollow Farm"),
+        ("Nobody Family Dairy", "Pretend Meadows Dairy / Jo Q. Nobody"),
+        ("Nobody's Imaginary Farm", "Nobody's Wonderland Farm"),
+        ("Pretend Farm, Anytown", "Imaginary Dairy, Anytown"),
+        ("Pretend Farm (Anytown)", "Imaginary Dairy (Anytown)"),
+        ("Milk Brand, LLC", "The Dairy Company"),
+        ("Unnamed farm", "Unidentified raw milk producer"),
+        ("unknown", "not named in source"),
+    ],
+)
+def test_two_companies_that_share_words_stay_apart(ours, theirs):
+    assert not simple.same_firm(ours, theirs) and not simple.same_firm(theirs, ours)
+
+
+def test_a_verified_line_with_another_spelling_and_link_is_known_not_new(key):
+    text = line(firm="Jo Nobody dba Made Up Dairy", link="https://example.org/news")
+    ballot = vote(text, firm="Jo Nobody dba Made Up Dairy", state="Ohio", when="2020-05-01")
+    result = totals(key, {"m": text}, judge(ballot, ballot, None))["m"]
+    assert (result["known"], result["new"], result["total"]) == (1, 0, 1)
+
+
 def test_one_line_counts_once_and_repeats_earn_nothing(key):
     result = run(key, line(), line(), line(when="2020"))
     assert (result["known"], result["repeats"], result["extras"]) == (2, 1, [])
