@@ -72,11 +72,14 @@ The state has to overlap, and one of these has to be true:
 - the same company name, with dates no more than 31 days apart (the same year, if a full date is missing)
 - the same link, with years no more than one apart, unless both the company and the time are different
 
+Company names match when the spelling is nearly the same, or when they share a name once filler words like "farm", "dairy", "brand" and "LLC" are set aside. "Jo Doe dba Oak Farm" matches "Oak Farm (Anytown)", but "Oak Hill Farm" does not. Text in brackets is ignored.
+
 One line counts for one recall, and one recall counts once. When a line fits two recalls, the scorer picks the pairing that gives the most points.
 
 ## Limits
 
 - Two separate recalls by one company within 31 days are treated as one unless the key already lists both.
+- Two companies in one state whose names differ only in a filler word, such as "Oak Farm" and "Oak Dairy", are treated as one company.
 - Rank on the median of three runs. When the low to high ranges of two models overlap, call it a tie.
 - Models may have seen this page. The key itself is private and stays outside this repository.
 - These scores do not compare with the weighted scores from the full PestilenceBench.
