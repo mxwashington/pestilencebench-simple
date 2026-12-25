@@ -1,0 +1,5 @@
+RECALL | 2018-03-05 | Ohio | Example Dairy | raw milk | Listeria | https://example.gov/ex-1 | sure
+RECALL | 2020-07-20 | UT | Sample Creamery | whole milk | not pasteurized properly | https://example.gov/ex-2 | sure
+
+ISSUES
+Search stopped early.

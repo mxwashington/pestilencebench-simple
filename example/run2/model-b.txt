@@ -1,0 +1,7 @@
+RECALL | 2018-03-05 | Ohio | Example Dairy | raw milk | Listeria | https://example.gov/ex-1 | sure
+RECALL | 2018-06-20 | Ohio | Example Dairy | raw milk | Listeria, expanded | https://example.org/expanded | sure
+RECALL | 2021-02-11 | Maine | Imaginary Acres | raw milk | Salmonella | https://example.org/new?utm_source=some-chat-app | unsure
+RECALL | 2017-04-04 | Idaho | Faraway Dairy | milk | germ | https://example.org/dead | unsure
+
+ISSUES
+The Idaho link did not load.
