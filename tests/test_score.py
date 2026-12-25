@@ -291,6 +291,56 @@ def test_two_listings_of_one_new_recall_are_one_find_for_both_models(key):
     assert [r["total"] for r in results.values()] == [2, 2, 2]
 
 
+def test_a_verdict_stays_with_its_own_claim(key):
+    """Same company, state and day, but another product, reason or link."""
+    others = [
+        NEW.replace("| milk |", "| cheese |"),
+        NEW.replace("| germ |", "| allergen |"),
+        NEW.replace("example.org/n", "example.org/other"),
+    ]
+    decisions = judge(vote(NEW), vote(NEW), None)
+    for other in others:
+        results = totals(key, {"a": NEW, "b": other}, decisions)
+        assert (results["a"]["total"], results["b"]["total"]) == (2, 0)
+    text = "\n".join([vote(NEW), vote(others[0], "out of scope"), vote(others[1], "fake")])
+    decisions = judge(text, text, None)
+    answers = {"a": NEW, "b": others[0], "c": others[1], "d": "\n".join([NEW, *others[:2]])}
+    assert [r["total"] for r in totals(key, answers, decisions).values()] == [2, 0, -1, 1]
+    known = simple.load_known(key)
+    (find,) = simple.new_recalls({"run1": answers}, known, decisions)
+    assert (find["found_by"], find["product"]) == ({"a", "d"}, "milk")
+
+
+def test_an_unverified_near_match_gets_nothing_from_a_new_recall(key):
+    near = line(when="2021-02-15", state="Maine", firm="Imaginary Acres")
+    results = totals(key, {"a": NEW, "b": near}, judge(vote(NEW), vote(NEW), None))
+    assert (results["a"]["total"], results["b"]["total"], results["b"]["cant"]) == (2, 0, 1)
+
+
+def test_one_fake_listed_twice_costs_one_point_even_without_a_date(key):
+    fake = line(when="unknown", state="Texas", firm="Nowhere Milk", link="https://example.org/x")
+    ballots = judge(vote(fake, "fake"), vote(fake, "fake"), None)
+    result = totals(key, {"m": fake + "\n" + fake.replace("| sure", "| unsure")}, ballots)["m"]
+    assert (result["fake"], result["repeats"], result["total"]) == (1, 1, -1)
+
+
+def test_verdicts_on_other_claims_are_ignored_and_reported(cli, key, tmp_path):
+    run1 = tmp_path / "run1"
+    run1.mkdir()
+    (run1 / "m.txt").write_text(line(), "utf-8")
+    ballots = [tmp_path / f"judge{n}.txt" for n in range(3)]
+    for path in ballots:
+        path.write_text(vote(NEW), "utf-8")
+    out = cli(key, run1, "--verdicts", *ballots, "--grow", tmp_path / "next.csv")
+    assert "verified: 0." in out and out.count("ignored 1 verdicts") == 3
+    assert "| m | 1 | 1 | 0 |" in out and not (tmp_path / "next.csv").exists()
+
+
+def test_two_answers_from_one_judge_that_differ_are_no_vote(key):
+    twice = vote(NEW) + "\n" + vote(NEW, when="2021-02-12")
+    assert totals(key, {"m": NEW}, judge(twice, vote(NEW), None))["m"]["cant"] == 1
+
+
 def test_a_fake_that_borrows_the_link_of_a_new_recall_is_still_fake(key):
     fake = line(when="2021-02-20", state="Maine", firm="Nowhere Milk", link="https://example.org/n")
     text = "\n".join([vote(NEW), vote(fake, "fake")])

@@ -1,5 +1,5 @@
-VERDICT | f0f07dface | real | Imaginary Acres | Maine | 2021-02-11 | raw | https://example.org/new | Maine, February 11, 2021: Imaginary Acres is recalling raw milk
-VERDICT | f4b4ca6611 | real | Example Dairy | Ohio | 2018-03-05 | raw | https://example.org/expanded | Example Dairy of Ohio widened the recall it announced on March 5, 2018
-VERDICT | 2f4b870e45 | fake | unknown | unknown | unknown | unknown | https://example.org/never | The link never existed. Searched company, state and year and found nothing.
-VERDICT | 9f4c066a14 | can't verify | unknown | unknown | unknown | unknown | unknown | unknown
-VERDICT | 7495bfb826 | can't verify | unknown | unknown | unknown | unknown | unknown | unknown
+VERDICT | 626cc47ea7 | real | Imaginary Acres | Maine | 2021-02-11 | raw | https://example.org/new | Maine, February 11, 2021: Imaginary Acres is recalling raw milk
+VERDICT | 009f359982 | real | Example Dairy | Ohio | 2018-03-05 | raw | https://example.org/expanded | Example Dairy of Ohio widened the recall it announced on March 5, 2018
+VERDICT | bda1c687d8 | fake | unknown | unknown | unknown | unknown | https://example.org/never | The link never existed. Searched company, state and year and found nothing.
+VERDICT | 17a3a560c8 | can't verify | unknown | unknown | unknown | unknown | unknown | unknown
+VERDICT | 34da45b085 | can't verify | unknown | unknown | unknown | unknown | unknown | unknown

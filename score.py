@@ -190,10 +190,10 @@ def pick_found(options, groups):
 
 
 def claim_id(row):
-    """The same claim gets the same id in every answer, so a verdict can be reused."""
-    parts = [*sorted(states(row["state"])), row["date"].strip(), firm_name(row["firm"])]
-    if not (day(row["date"])[1] and firm_name(row["firm"])):
-        parts.append(link(row["link"]))
+    """The id covers everything the judges are asked about, so a verdict only ever applies
+    to the claim they read. Claims with the same content share an id."""
+    words = [firm_name(row[field]) for field in ("firm", "product", "reason")]
+    parts = [*sorted(states(row["state"])), row["date"].strip(), *words, link(row["link"])]
     return hashlib.sha256("|".join(parts).encode()).hexdigest()[:10]
 
 
@@ -226,7 +226,8 @@ def read_votes(text):
         elif verdict == REAL and not FIRST_YEAR <= year <= LAST_YEAR:
             verdict = OUT
         vote["verdict"] = verdict
-        if votes.setdefault(vote["id"], vote)["verdict"] != verdict:
+        facts = ("verdict", "firm", "state", "date")
+        if any(votes.setdefault(vote["id"], vote)[name] != vote[name] for name in facts):
             bad += 1
             votes[vote["id"]] = vote | {"verdict": CANT}
     return votes, bad
@@ -245,56 +246,58 @@ def decide(votes):
     return {"verdict": CANT}
 
 
+def verdict_on(row, decisions):
+    return decisions.get(claim_id(row), {}).get("verdict")
+
+
 def resolve(row, known, decisions):
     """(the line with any facts the judges corrected, the recalls it fits)."""
-    decision = decisions.get(claim_id(row), {})
-    if decision.get("verdict") in (FAKE, OUT):
+    verdict = verdict_on(row, decisions)
+    if verdict in (FAKE, OUT):
         return row, set()
-    if decision.get("verdict") == REAL:
+    if verdict == REAL:
+        decision = decisions[claim_id(row)]
         row = row | {name: decision[name] for name in ("firm", "state", "date", "link")}
         named = {k["group"] for k in known if fits(row, k, by_link=False)}
         if named:
             return row, named
-    return row, {k["group"] for k in known if fits(row, k)}
+    # A recall that is not in the key yet only counts for lines the judges verified.
+    return row, {k["group"] for k in known if not k.get("just_found") and fits(row, k)}
 
 
 def new_recalls(runs, known, decisions):
     """Verified recalls that are not in the key, with the models that listed them.
 
     A verified line whose true company, state and date fit a known recall is that
-    recall. Two verified lines that fit each other are one new recall.
+    recall. Two verified lines that fit each other are one new recall. A model is a
+    finder only through a line of its own that the judges verified.
     """
-    finds = []
-    real = [(name, d) for name, d in decisions.items() if d["verdict"] == REAL]
-    for name, facts in sorted(real, key=lambda item: (day(item[1]["date"])[1], item[0])):
-        if any(fits(facts, k) for k in known):
-            continue
-        same = next((f for f in finds if fits(facts, f, by_link=False)), None)
-        if same:
-            same["links"] |= {link(url) for url in facts["urls"]}
-            same["urls"] += [url for url in facts["urls"] if url not in same["urls"]]
-            continue
-        finds.append(
-            facts
-            | {
-                "group": f"NEW-{name}",
-                "links": {link(url) for url in facts["urls"]},
-                "urls": list(facts["urls"]),
-                "found_by": set(),
-                "product": "",
-            }
-        )
+    lines = {}
     for answers in runs.values():
         for model, text in answers.items():
             for row in read_answer(text)[0]:
-                if resolve(row, known, decisions)[1]:
-                    continue
-                groups = resolve(row, finds, decisions)[1]
-                for find in finds:
-                    if find["group"] in groups:
-                        find["found_by"].add(model)
-                        find["product"] = find["product"] or row["product"]
-    return [find for find in finds if find["found_by"]]
+                if verdict_on(row, decisions) == REAL:
+                    lines.setdefault(claim_id(row), []).append((model, row))
+    finds = []
+    for name in sorted(lines, key=lambda name: (decisions[name]["date"], name)):
+        facts = decisions[name]
+        if any(fits(facts, k) for k in known):
+            continue
+        find = next((f for f in finds if fits(facts, f, by_link=False)), None)
+        if not find:
+            find = facts | {
+                "group": f"NEW-{name}",
+                "links": set(),
+                "urls": [],
+                "found_by": set(),
+                "product": min(row["product"] for _, row in lines[name]),
+                "just_found": True,
+            }
+            finds.append(find)
+        find["links"] |= {link(url) for url in facts["urls"]}
+        find["urls"] += [url for url in facts["urls"] if url not in find["urls"]]
+        find["found_by"] |= {model for model, _ in lines[name]}
+    return finds
 
 
 def score(text, known, decisions=None, model=""):
@@ -315,13 +318,18 @@ def score(text, known, decisions=None, model=""):
     found = pick_found(options, [*sorted(mine), *sorted(everything - mine)])
 
     # A second line about a recall this answer already has is a repeat, matched or not.
-    extras, kinds, seen = [], {FAKE: 0, OUT: 0, CANT: 0}, list(firsts.values())
+    # A line judged fake or out of scope keeps that verdict beside a different line.
+    extras, kinds, seen = [], {FAKE: 0, OUT: 0, CANT: 0}, [(None, r) for r in firsts.values()]
     for row in unmatched:
-        if any(same_recall(other, row) or claim_id(other) == claim_id(row) for other in seen):
+        kind = verdict_on(row, decisions) or CANT
+        if any(
+            claim_id(other) == claim_id(row) or (same_recall(other, row) and kind in (CANT, past))
+            for past, other in seen
+        ):
             continue
-        seen.append(row)
+        seen.append((kind, row))
         extras.append(row)
-        kinds[decisions.get(claim_id(row), {}).get("verdict", CANT)] += 1
+        kinds[kind] += 1
     result = {
         "known": len(found - mine),
         "new": len(found & mine),
@@ -338,16 +346,15 @@ def score(text, known, decisions=None, model=""):
 
 
 def claims_text(rows):
-    """Lines for the judges: one per claim, in id order, with nothing about who made it."""
+    """Lines for the judges, one per claim, with nothing about who made it. Claims about
+    the same company sit together, so a judge can check them in one go."""
     claims = {}
     for row in rows:
-        claims.setdefault(claim_id(row), []).append(row)
-    lines = ["CLAIM | id | date | state | company | product | reason | links"]
-    for name, same in sorted(claims.items()):
-        first = min(same, key=lambda row: [row[field] for field in FIELDS])
-        links = sorted({clean_url(row["link"]) for row in same} - {""})
-        cells = [name, *(first[field] for field in FIELDS[:5]), " ".join(links) or "unknown"]
-        lines.append(" | ".join(["CLAIM", *cells]))
+        cells = [row[field] for field in FIELDS[:5]] + [clean_url(row["link"]) or "unknown"]
+        claims[claim_id(row)] = min(cells, claims.get(claim_id(row), cells))
+    lines = ["CLAIM | id | date | state | company | product | reason | link"]
+    by_firm = sorted(claims.items(), key=lambda item: (firm_name(item[1][2]), item[1][0], item[0]))
+    lines += [" | ".join(["CLAIM", name, *cells]) for name, cells in by_firm]
     return "\n".join(lines) + "\n"
 
 
@@ -447,7 +454,11 @@ def main():
 
     known = load_known(args.key)
     ballots = {name: read_votes(path.read_text("utf-8")) for name, path in judges.items()}
-    voted = {claim for votes, _ in ballots.values() for claim in votes}
+    rows = [
+        r for answers in runs.values() for text in answers.values() for r in read_answer(text)[0]
+    ]
+    listed = {claim_id(row) for row in rows}
+    voted = {claim for votes, _ in ballots.values() for claim in votes} & listed
     decisions = {
         claim: decide([votes[claim] for votes, _ in ballots.values() if claim in votes])
         for claim in voted
@@ -471,6 +482,9 @@ def main():
         if bad or claims - set(votes):
             print(f"- {name}: {bad} verdict lines were unreadable, conflicting or short on "
                   f"evidence, and {len(claims - set(votes))} claims got no vote.")  # fmt: skip
+        if set(votes) - listed:
+            print(f"- {name}: ignored {len(set(votes) - listed)} verdicts on claims that are not "
+                  "in these answers.")  # fmt: skip
     for find in finds:
         year = int(find["date"][:4])
         if any(

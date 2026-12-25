@@ -51,13 +51,15 @@ Keep everything in a private folder outside this repository, for example `~/benc
    python score.py key_v2.csv round1/run1 round1/run2 round1/run3 --verdicts round1/judge-x.txt round1/judge-y.txt round1/judge-z.txt --grow key_v2.1.csv
    ```
 
-5. **Re-score earlier rounds** on the newest key. Run step 4 for each round with that round's folders and verdicts, and without `--grow`. If you leave the verdicts out, its fakes show as can't verify. If an old round shows claims with no verdict, export and judge those.
+5. **Re-score every round, this one included,** on the newest key. Run step 4 for each round with that round's folders and verdicts, and without `--grow`. A line the judges could not verify now earns +1 if it matches a recall that has joined the key. If you leave the verdicts out, its fakes show as can't verify. If an old round shows claims with no verdict, export and judge those.
 
 Score one round per command. Models that find the same new recall in one round each get +2. The key remembers them in its `found_by` column, by file name, so keep each model's file name the same. Everyone else gets +1 for that recall.
 
 ## Judging rules
 
 - Two matching votes decide. Anything else is can't verify.
+- A verdict belongs to one exact claim: company, state, date, product, reason and link. It never carries over to a similar line. Verdicts on claims that are not in the answers are ignored and reported.
+- A model gets +2 only through a line of its own that the judges verified.
 - Two "real" votes match only when they describe the same recall: same company, overlapping state, dates no more than 31 days apart.
 - A "real" vote needs a link, a quote, a company, a state and a full date. A "fake" vote needs a note on what the page shows. A vote without these counts as can't verify.
 - The script cannot tell whether a judge really opened the page. Spot check the quotes, above all for new recalls, before you trust a grown key.
