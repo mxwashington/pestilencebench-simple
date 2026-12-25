@@ -1,0 +1,5 @@
+VERDICT | f0f07dface | can't verify | unknown | unknown | unknown | unknown | unknown | unknown
+VERDICT | f4b4ca6611 | real | Example Dairy | Ohio | 2018-03-05 | raw | https://example.org/expanded | Example Dairy of Ohio widened the recall it announced on March 5, 2018
+VERDICT | 2f4b870e45 | can't verify | unknown | unknown | unknown | unknown | unknown | unknown
+VERDICT | 9f4c066a14 | out of scope | Example Cheese House | Ohio | 2022-08-09 | unknown | https://example.org/cheese | recalling cheese curds
+VERDICT | 7495bfb826 | fake | unknown | unknown | unknown | unknown | https://example.org/dead | The page shows a different company.

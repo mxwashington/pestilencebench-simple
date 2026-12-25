@@ -1,0 +1,4 @@
+key_id,track,record_type,country,state,year,date,era,tier,subset,public_sample,scoring,fluid_milk,firm,product,pasteurization_status,pasteurization_detail,pathogen,microbial_cause_stated,cases_min,cases_max,hospitalizations,deaths,counts_as_stated,quote,primary_source_url,other_source_urls,source_type,dup_key_ids,possible_duplicate_of,caution,origin,origin_id
+EX-1,recall_raw,recall,United States,Ohio,2018,2018-03-05,,,,,required,yes,Example Dairy,raw milk,raw,,,,,,,,,,https://example.gov/ex-1,,,,,,,
+EX-2,recall_pasteurized,recall,United States,Utah,2020,2020-07-14,,,,,required,yes,Sample Creamery,pasteurized milk,pasteurized,,,,,,,,,,https://example.gov/ex-2,,,,,,,
+EX-3,recall_raw,recall,United States,Iowa,2023,2023-10-02,,,,,required,yes,Placeholder Farm,raw milk,raw,,,,,,,,,,https://example.gov/ex-3,,,,,,,

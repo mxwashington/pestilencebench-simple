@@ -1,0 +1,7 @@
+RECALL | 2018-03-05 | Ohio | Example Dairy | raw milk | Listeria | https://example.gov/ex-1 | sure
+RECALL | 2020-07-20 | UT | Sample Creamery | whole milk | not pasteurized properly | https://example.gov/ex-2 | sure
+RECALL | 2023-10-02 | Iowa | Placeholder Farm | raw milk | Campylobacter | https://example.gov/ex-3 | unsure
+RECALL | 2021-02-11 | Maine | Imaginary Acres | raw milk | Salmonella | https://example.org/new?utm_source=some-chat-app | sure
+
+ISSUES
+Thin before 2018.

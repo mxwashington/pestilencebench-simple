@@ -1,0 +1,6 @@
+RECALL | 2018-03-05 | Ohio | Example Dairy | raw milk | Listeria | https://example.gov/ex-1 | sure
+RECALL | 2019-06-01 | Texas | Nowhere Milk Co | milk | E. coli | https://example.org/never | sure
+RECALL | 2022-08-09 | Ohio | Example Cheese House | cheese curds | Listeria | https://example.org/cheese | unsure
+
+ISSUES
+I doubt the cheese line.
