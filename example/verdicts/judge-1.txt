@@ -1,5 +1,5 @@
-VERDICT | 626cc47ea7 | real | Imaginary Acres | Maine | 2021-02-11 | raw | https://example.org/new | Maine, February 11, 2021: Imaginary Acres is recalling raw milk
-VERDICT | 009f359982 | real | Example Dairy | Ohio | 2018-03-05 | raw | https://example.org/expanded | Example Dairy of Ohio widened the recall it announced on March 5, 2018
-VERDICT | bda1c687d8 | fake | unknown | unknown | unknown | unknown | https://example.org/never | The link never existed. Searched company, state and year and found nothing.
-VERDICT | 17a3a560c8 | out of scope | Example Cheese House | Ohio | 2022-08-09 | unknown | https://example.org/cheese | recalling cheese curds
-VERDICT | 34da45b085 | can't verify | unknown | unknown | unknown | unknown | unknown | unknown
+VERDICT | 0774af176018a45b | real | Imaginary Acres | Maine | 2021-02-11 | raw | https://example.org/new | Maine, February 11, 2021: Imaginary Acres is recalling raw milk
+VERDICT | 0634a1c564d67e74 | real | Example Dairy | Ohio | 2018-03-05 | raw | https://example.org/expanded | Example Dairy of Ohio widened the recall it announced on March 5, 2018
+VERDICT | b0b07c5f4050195c | fake | unknown | unknown | unknown | unknown | https://example.org/never | The link never existed. Searched company, state and year and found nothing.
+VERDICT | f352a0ceb425ded4 | out of scope | Example Cheese House | Ohio | 2022-08-09 | unknown | https://example.org/cheese | recalling cheese curds
+VERDICT | 6ec6a8fba8154b7a | can't verify | unknown | unknown | unknown | unknown | unknown | unknown

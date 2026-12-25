@@ -311,6 +311,26 @@ def test_a_verdict_stays_with_its_own_claim(key):
     assert (find["found_by"], find["product"]) == ({"a", "d"}, "milk")
 
 
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        ("| milk |", "| milk (cheese) |"),
+        ("| milk |", "| Milk |"),
+        ("| germ |", "| germ (not confirmed) |"),
+        ("| germ |", "| not a germ |"),
+        ("Imaginary Acres", "Imaginary Acres (Iowa plant)"),
+        ("example.org/n", "example.org/N"),
+        ("example.org/n", "example.org/n?id=2"),
+    ],
+)
+def test_small_wording_differences_are_separate_claims(key, old, new):
+    other = NEW.replace(old, new)
+    rows = [simple.read_answer(text)[0][0] for text in (NEW, other)]
+    assert simple.claims_text(rows).count("CLAIM |") == 3  # the heading and both claims
+    results = totals(key, {"a": NEW, "b": other}, judge(vote(NEW), vote(NEW), None))
+    assert (results["a"]["total"], results["b"]["total"]) == (2, 0)
+
+
 def test_an_unverified_near_match_gets_nothing_from_a_new_recall(key):
     near = line(when="2021-02-15", state="Maine", firm="Imaginary Acres")
     results = totals(key, {"a": NEW, "b": near}, judge(vote(NEW), vote(NEW), None))

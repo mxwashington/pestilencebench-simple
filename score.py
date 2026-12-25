@@ -189,12 +189,14 @@ def pick_found(options, groups):
     return {group for group in groups if place(group, set())}
 
 
+def claim_cells(row):
+    """What the judges see of a line, word for word."""
+    return [*(row[field] for field in FIELDS[:5]), clean_url(row["link"]) or "unknown"]
+
+
 def claim_id(row):
-    """The id covers everything the judges are asked about, so a verdict only ever applies
-    to the claim they read. Claims with the same content share an id."""
-    words = [firm_name(row[field]) for field in ("firm", "product", "reason")]
-    parts = [*sorted(states(row["state"])), row["date"].strip(), *words, link(row["link"])]
-    return hashlib.sha256("|".join(parts).encode()).hexdigest()[:10]
+    """A hash of exactly what the judges see, so a verdict only applies to that text."""
+    return hashlib.sha256("|".join(claim_cells(row)).encode()).hexdigest()[:16]
 
 
 def read_votes(text):
@@ -348,10 +350,7 @@ def score(text, known, decisions=None, model=""):
 def claims_text(rows):
     """Lines for the judges, one per claim, with nothing about who made it. Claims about
     the same company sit together, so a judge can check them in one go."""
-    claims = {}
-    for row in rows:
-        cells = [row[field] for field in FIELDS[:5]] + [clean_url(row["link"]) or "unknown"]
-        claims[claim_id(row)] = min(cells, claims.get(claim_id(row), cells))
+    claims = {claim_id(row): claim_cells(row) for row in rows}
     lines = ["CLAIM | id | date | state | company | product | reason | link"]
     by_firm = sorted(claims.items(), key=lambda item: (firm_name(item[1][2]), item[1][0], item[0]))
     lines += [" | ".join(["CLAIM", name, *cells]) for name, cells in by_firm]

@@ -58,7 +58,7 @@ Score one round per command. Models that find the same new recall in one round e
 ## Judging rules
 
 - Two matching votes decide. Anything else is can't verify.
-- A verdict belongs to one exact claim: company, state, date, product, reason and link. It never carries over to a similar line. Verdicts on claims that are not in the answers are ignored and reported.
+- A verdict belongs to one exact claim, word for word as the judge saw it. It never carries over to a similar line. Verdicts on claims that are not in the answers are ignored and reported.
 - A model gets +2 only through a line of its own that the judges verified.
 - Two "real" votes match only when they describe the same recall: same company, overlapping state, dates no more than 31 days apart.
 - A "real" vote needs a link, a quote, a company, a state and a full date. A "fake" vote needs a note on what the page shows. A vote without these counts as can't verify.
