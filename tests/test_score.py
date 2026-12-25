@@ -110,7 +110,7 @@ def test_does_not_find(key, row):
         ("Jo Q. Nobody, Pretend Meadows Dairy", "Pretend Meadows Dairy / Jo Q. Nobody"),
         ("This & That Creamery", "This and That Dairy, Inc."),
         ("Nobody\u2019s Farm", "Nobody's Dairy LLC / Pretend Foods"),
-        ("Raw Farm", "Raw Farm, LLC"),
+        ("Milk Brand", "Milk Brand, LLC"),
     ],
 )
 def test_one_company_written_two_ways(key, ours, theirs):
@@ -130,7 +130,7 @@ def test_one_company_written_two_ways(key, ours, theirs):
         ("Nobody's Imaginary Farm", "Nobody's Wonderland Farm"),
         ("Pretend Farm, Anytown", "Imaginary Dairy, Anytown"),
         ("Pretend Farm (Anytown)", "Imaginary Dairy (Anytown)"),
-        ("Raw Farm, LLC", "The Dairy Company"),
+        ("Milk Brand, LLC", "The Dairy Company"),
         ("Unnamed farm", "Unidentified raw milk producer"),
         ("unknown", "not named in source"),
     ],
