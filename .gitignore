@@ -11,3 +11,7 @@ private/
 *.csv
 claims*.txt
 !/example/**
+
+# Local Claude Code files (per machine, never commit)
+.claude/settings.local.json
+CLAUDE.local.md
